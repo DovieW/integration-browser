@@ -36,3 +36,9 @@ The test uses an isolated profile and synthetic pages. It checks concurrent open
 The optional [companion extension](HUB.md) checks registered workers once a minute. Open **Extensions → Integration Hub** for last attempts, verified results, coverage and status history. Pin its toolbar icon to see the number of integrations needing attention. Use the extension options page for a larger dashboard. Checks and reports stay inside the dedicated profile.
 
 Run `node tests/health.mjs` here and `node "$ROOT/tests/hub.mjs"` from the disposable Playwright directory described above.
+
+## Android
+
+The [Android application](android/README.md) hosts trusted GeckoView workflows
+in a separate Android package. The first optional adapter handles Start work
+for Reminenow. Linux installation and extension registration are unchanged.
