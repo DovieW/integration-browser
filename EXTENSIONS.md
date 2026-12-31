@@ -45,3 +45,7 @@ Coalesce concurrent requests for the same job around the entire operation. The h
 ## Before registration
 
 Verify repeated triggers and simultaneous startup create one tab per role. Restart the worker and browser, exercise sign-in and a failed request, and verify pins, group names and cleanup. Include another integration and an unrelated tab. Confirm neither changes. Test denied permissions and stale results. Record a rollback path and check the first successful job after installation.
+
+## Health reporting
+
+Implement the [Hub protocol](HUB.md) for monitored integrations. Keep scheduling and recovery local to the worker. Report actual verification separately from a successful poll. Never pass a password, cookie, token, URL, screenshot, personal record, raw error or arbitrary command through the companion. Keep an independent monitor outside the browser for browser or workstation outages.

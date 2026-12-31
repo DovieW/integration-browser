@@ -30,3 +30,9 @@ node "$ROOT/tests/integration-browser-tabs.mjs"
 ```
 
 The test uses an isolated profile and synthetic pages. It checks concurrent opens, restored pins, named groups, ownership loss and safe cleanup.
+
+## Integration Hub
+
+The optional [companion extension](HUB.md) checks registered workers once a minute. Open **Extensions → Integration Hub** for last attempts, verified results, coverage and status history. Pin its toolbar icon to see the number of integrations needing attention. Use the extension options page for a larger dashboard. Checks and reports stay inside the dedicated profile.
+
+Run `node tests/health.mjs` here and `node "$ROOT/tests/hub.mjs"` from the disposable Playwright directory described above.

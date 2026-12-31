@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Integration Hub",
+  "version": "1.0.0",
+  "description": "Local health and verified results for this Integration Browser profile.",
+  "permissions": ["alarms", "storage"],
+  "background": {"service_worker":"worker.mjs","type":"module"},
+  "action": {"default_title":"Integration Hub","default_popup":"index.html"},
+  "options_page": "index.html"
+}

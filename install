@@ -32,11 +32,12 @@ EOF
     systemctl --user daemon-reload
     systemctl --user enable integration-browser.service
     ;;
+  hub) shift; exec python3 hub-install.py "$@";;
   extension)
     [[ "$2" =~ ^[a-z0-9][a-z0-9-]*$ ]]
     path=$(realpath -e "$3")
     test -r "$path/manifest.json"
     link "$path" "$base/extensions/$2"
     ;;
-  *) echo 'Expected browser CHROME DEDICATED_PROFILE or extension NAME DIR' >&2; exit 2;;
+  *) echo 'Expected browser CHROME DEDICATED_PROFILE, extension NAME DIR or hub NAME...' >&2; exit 2;;
 esac
