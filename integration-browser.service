@@ -1,0 +1,19 @@
+[Unit]
+Description=Integration browser (Chrome for Testing)
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+StartLimitIntervalSec=300
+StartLimitBurst=4
+
+[Service]
+Type=exec
+ExecStart=%h/.local/share/integration-browser/launch --background
+Restart=always
+RestartSec=20
+OOMPolicy=kill
+TimeoutStopSec=45
+UMask=0077
+LimitCORE=0
+
+[Install]
+WantedBy=graphical-session.target

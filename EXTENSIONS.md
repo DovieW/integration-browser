@@ -1,0 +1,47 @@
+# Extension standard
+
+## Declare ownership before opening pages
+
+1. Give each integration a unique registration name and one service worker. List its allowed origins, account scope, long-lived roles, temporary roles and health check in its own README. Reserve each route for one owner. Coordinate integrations that use the same site before installation.
+2. Give each role a stable name and a narrow URL matcher. Include the account or resource when it distinguishes jobs. Treat reloads, pending navigation, redirects and sign-in as part of the existing job. Never create a second tab to work around a failed load.
+3. Use only the host and API permissions needed. Keep credentials, cookies and page contents out of diagnostics. Treat page events as untrusted input. Never accept arbitrary URLs, tab IDs or browser commands from a page.
+
+## Tabs
+
+- Pin each permanent home or connection tab. Keep one per role across alarms, worker restarts and session restore. Serialize competing opens. Reuse the existing tab even if another window contains it. Open in the background without stealing focus.
+- Temporary work stays unpinned. Group those tabs from the first one, including when a pinned home exists. Give each group a short, recognizable integration and task name such as **Inventory · Stock checks**. Keep pinned tabs outside the group. Never put personal data in titles.
+- Track IDs in extension session storage. A matching title, origin or pin alone does not establish ownership. When ownership is unclear, stop and report the conflict. Never take over another integration's group.
+- On completion, failure or cancellation, close only temporary tabs owned by this job after verifying the page is idle and unchanged. Protect active tabs, forms, dialogs, edits and navigation. Recheck on the next wake after interruption. Leave ambiguous restored tabs for inspection.
+- Keep the browser running. Recover a failed page locally. Report the last verified result separately from the last attempt.
+
+## Minimal worker pattern
+
+Bundle [pinned-tabs.mjs](pinned-tabs.mjs) and, if needed, [temporary-tabs.mjs](temporary-tabs.mjs) into the extension. Use `storage` and narrow host permissions. The temporary helper also needs `tabGroups`. Use static role definitions and a unique group title per job family. The example assumes an exclusive, read-only endpoint without redirects.
+
+```js
+import {ensurePinned} from './pinned-tabs.mjs';
+import {temporaryTabs} from './temporary-tabs.mjs';
+
+function route(name) {
+  const url = 'https://example.org/' + name;
+  return {name, url, matches: value => value === url};
+}
+
+const checks = temporaryTabs('Inventory · Stock checks');
+export async function check(windowId, readStock, verifyIdle) {
+  const home = await ensurePinned(route('inventory'), windowId);
+  const role = {...route('stock'), idle: verifyIdle};
+  try {
+    const tab = await checks.open(role, home.windowId);
+    await readStock(tab.id);
+  } finally {
+    await checks.close(role);
+  }
+}
+```
+
+Coalesce concurrent requests for the same job around the entire operation. The helpers serialize tab creation only. Implement page readiness, idle verification, job recovery and error reporting in the integration. If two jobs need independent temporary pages, give them distinct roles and matchers.
+
+## Before registration
+
+Verify repeated triggers and simultaneous startup create one tab per role. Restart the worker and browser, exercise sign-in and a failed request, and verify pins, group names and cleanup. Include another integration and an unrelated tab. Confirm neither changes. Test denied permissions and stale results. Record a rollback path and check the first successful job after installation.

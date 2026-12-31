@@ -1,0 +1,35 @@
+#!/usr/bin/python3
+"""Run a shared Chrome for Testing session. Integrations manage their own tabs."""
+import os
+from pathlib import Path
+import sys
+
+
+def command(base, background):
+    profile = (base/"profile").resolve(strict=True)
+    browser = (base/"chrome").resolve(strict=True)
+    options = [str(browser), "--user-data-dir="+str(profile), "--restore-last-session",
+               "--no-first-run", "--no-default-browser-check", "--disable-background-timer-throttling",
+               "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
+               "--ozone-platform=wayland"]
+    extensions = []
+    for link in sorted((base/"extensions").iterdir()):
+        if link.name.startswith("."):
+            continue
+        path = link.resolve()
+        if not (path/"manifest.json").is_file() or "," in str(path):
+            print(f"Skipping unavailable extension {link.name}", file=sys.stderr)
+            continue
+        if str(path) not in extensions:
+            extensions.append(str(path))
+    if extensions:
+        options.append("--load-extension="+",".join(extensions))
+    if background:
+        options.append("--start-minimized")
+    return options
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    args = command(Path.home()/".local/share/integration-browser", "--background" in sys.argv)
+    os.execv(args[0], args)

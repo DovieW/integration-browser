@@ -1,0 +1,42 @@
+#!/bin/bash
+# Use absolute paths to preserve Chrome profile and extension identities.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")"
+base="$HOME/.local/share/integration-browser"
+units="$HOME/.config/systemd/user"
+apps="$HOME/.local/share/applications"
+link() {
+  if [[ -L "$2" && $(readlink "$2") == "$1" ]]; then return; fi
+  ln -sT "$1" "$2"
+}
+case "${1:-}" in
+  browser)
+    chrome=$(realpath -e "$2"); profile=$(realpath -m "$3")
+    test -x "$chrome"; test "$profile" != "$HOME/.config/google-chrome"
+    mkdir -p "$base/extensions" "$units" "$apps" "$profile"
+    link "$chrome" "$base/chrome"
+    if [[ "$profile" != "$base/profile" ]]; then link "$profile" "$base/profile"; fi
+    install -m700 launch "$base/launch"
+    install -m600 integration-browser.service "$units/"
+    cat >"$apps/integration-browser.desktop" <<EOF
+[Desktop Entry]
+Name=Integration Browser
+Comment=Show the shared Chrome for Testing session
+Exec=$base/launch
+Icon=web-browser
+Terminal=false
+Type=Application
+Categories=Office;
+EOF
+    systemctl --user daemon-reload
+    systemctl --user enable integration-browser.service
+    ;;
+  extension)
+    [[ "$2" =~ ^[a-z0-9][a-z0-9-]*$ ]]
+    path=$(realpath -e "$3")
+    test -r "$path/manifest.json"
+    link "$path" "$base/extensions/$2"
+    ;;
+  *) echo 'Expected browser CHROME DEDICATED_PROFILE or extension NAME DIR' >&2; exit 2;;
+esac
