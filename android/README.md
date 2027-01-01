@@ -47,3 +47,21 @@ copied between apps.
 
 Run the client's `tests/integration_browser.py` on its disposable test AVD
 to exercise the handoff, client replacement, clearing and standalone fallback.
+
+## Keeping a work session available
+
+After a successful handoff, the work adapter requests foreground priority
+for the existing browser process. This makes it less likely that Android
+will reclaim its session cookies between desktop launches. The service does
+not poll the portal, hold a wake lock, copy cookies or restart after process
+death. The browser uses more memory while it stays available.
+
+Each handoff resets a five-hour non-waking timer. Android can delay delivery
+while the phone sleeps. Open Integration Browser to check the expected end
+time, stop protection for this session or disable it for future launches.
+On Android 13 and newer, enable the optional notification in the dashboard
+to get a Stop action in the notification shade. Stopping protection leaves
+site data alone. Use Clear work sign-in in Reminenow to stop and clear it.
+
+The private build uses the specialUse foreground service type. Review
+distribution requirements before any Play Store release.
