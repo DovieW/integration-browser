@@ -49,3 +49,13 @@ Verify repeated triggers and simultaneous startup create one tab per role. Resta
 ## Health reporting
 
 Implement the [Hub protocol](HUB.md) for monitored integrations. Keep scheduling and recovery local to the worker. Report actual verification separately from a successful poll. Never pass a password, cookie, token, URL, screenshot, personal record, raw error or arbitrary command through the companion. Keep an independent monitor outside the browser for browser or workstation outages.
+
+## Sign-in and same-document navigation
+
+The Hub reports authentication health. Only the site worker handles sign-in. Bundle [login-document.js](login-document.js) in a desktop worker with scripting and narrowly scoped host access. Use the following checks for any unattended sign-in.
+
+1. Require an enrolled account, an enabled integration, one owned tab and an approved HTTPS login route. Reject ambiguous forms, user edits, challenges and cross-origin form actions.
+2. Call loginDocument with the tab ID, intended URL, trusted origin and a worker-defined route predicate. Require a document ID. Target only that document with a single-use random challenge.
+3. Require a matching challenge and sameLoginSender before requesting anything from the site's private helper. A single-page app can change the current path without updating the sender URL. Validate the live URL and document identity independently.
+4. Call loginDocument again with the original document ID before and after the lookup. Fail closed on errors or changes. Return data only over the original channel. Recheck the exact form and location before filling and submitting. Bound attempts and honor pauses.
+5. Never store or forward secrets to the Hub. Verify with synthetic data, including same-document redirects, page replacement, wrong frame, origin mismatch, paused state and a route change during lookup.
